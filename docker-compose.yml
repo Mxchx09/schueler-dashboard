@@ -1,0 +1,13 @@
+services:
+  dashboard:
+    build: .
+    container_name: schul-dashboard
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      # Hier liegen Termine, ToDos und der verschlüsselte Zugangsdaten-Speicher
+      - ./data:/app/data

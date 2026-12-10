@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schul-Dashboard</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f6fb; --panel: #ffffff; --panel2: #f7f8fc; --line: #e8ebf2;
+    --text: #1a1f36; --muted: #6b7489; --accent: #4f46e5; --accent-soft: #eef0ff;
+    --red: #e5484d; --red-soft: #fdecec; --yellow: #c26a00; --yellow-soft: #fff4e0;
+    --blue: #2563eb; --blue-soft: #e8f0ff; --green: #16a34a; --green-soft: #e7f7ee;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.06);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; font: 15px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* ---------- Login ---------- */
+  #login { min-height: 100vh; display: grid; place-items: center; padding: 20px;
+    background: radial-gradient(900px 500px at 10% 0%, #e0e7ff 0%, transparent 60%), radial-gradient(800px 500px at 100% 100%, #fde2f3 0%, transparent 55%), var(--bg); }
+  .login-box { width: 100%; max-width: 380px; background: rgba(255,255,255,.9); border: 1px solid #fff; border-radius: 24px; padding: 34px 30px; box-shadow: 0 20px 50px rgba(79,70,229,.12); }
+  .login-box h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.02em; }
+  .logo { width: 48px; height: 48px; margin-bottom: 16px; border-radius: 14px; background: linear-gradient(135deg, #6366f1, #a855f7); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px; }
+  .login-box p { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+  label { display: block; font-size: 13px; font-weight: 500; margin: 14px 0 6px; }
+  input[type=text], input[type=password], input[type=date] { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--text); font-size: 16px; transition: border-color .15s, box-shadow .15s; }
+  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .btn { margin-top: 22px; width: 100%; padding: 12px; border: 0; border-radius: 12px; color: #fff; font-weight: 600; background: linear-gradient(135deg, #6366f1, #7c3aed); box-shadow: 0 6px 18px rgba(99,102,241,.35); }
+  .btn:active { transform: scale(.98); }
+  .hint { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+
+<style>
+  #login { align-content: center; }
+  .setup-box { max-width: 520px; }
+  .setup-box p { margin-bottom: 14px; }
+  fieldset { border: 1px solid var(--line); border-radius: 16px; padding: 4px 16px 16px; margin: 0 0 14px; }
+  legend { font-weight: 650; font-size: 14px; padding: 0 6px; }
+  legend span { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  details.adv { margin-top: 10px; font-size: 13px; }
+  details.adv summary { cursor: pointer; color: var(--muted); }
+  .checks { display: flex; gap: 16px; margin-top: 10px; font-size: 13px; }
+  .checks label { display: flex; gap: 6px; align-items: center; margin: 0; font-weight: 400; }
+  .small { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .res { font-size: 13px; margin-top: 8px; }
+  .res:empty { display: none; }
+  .res.ok { color: var(--green); }
+  .res.bad { color: var(--red); }
+  @media (max-width: 480px) { .two { grid-template-columns: minmax(0, 1fr); } .login-box { padding: 26px 18px; } }
+</style>
+<section id="login">
+  <div class="login-box" id="loginBox" style="display:none">
+    <div class="logo">S</div>
+    <h1>Schul-Dashboard</h1>
+    <p>Mit deinem Hauptpasswort anmelden</p>
+    <label for="pw">Hauptpasswort</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button class="btn" type="button" id="loginBtn">Anmelden</button>
+    <div class="hint" id="loginHint"></div>
+  </div>
+
+  <div class="login-box setup-box" id="setupBox" style="display:none">
+    <div class="logo">S</div>
+    <h1>Einrichtung</h1>
+    <p>Melde dich einmal bei allen Diensten an. Die App prüft jeden Login und speichert die Zugangsdaten verschlüsselt mit deinem Hauptpasswort. Für Moodle wird ein Token erzeugt, das Passwort wird dort nicht gespeichert.</p>
+
+    <fieldset>
+      <legend>WebUntis</legend>
+      <div class="two">
+        <div><label for="suUser">Benutzername</label><input id="suUser" type="text" autocomplete="off"></div>
+        <div><label for="suPw">Passwort</label><input id="suPw" type="password" autocomplete="off"></div>
+      </div>
+      <details class="adv"><summary>Server und Schule</summary>
+        <div class="two">
+          <div><label for="suServer">Server</label><input id="suServer" type="text"></div>
+          <div><label for="suSchool">Schule</label><input id="suSchool" type="text"></div>
+        </div>
+      </details>
+      <div class="res" id="res-untis"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>TSN-Konto <span>für Moodle und TSNmail</span></legend>
+      <div class="two">
+        <div><label for="stUser">Benutzername</label><input id="stUser" type="text" autocomplete="off" placeholder="ohne @tsn.at"></div>
+        <div><label for="stPw">Passwort</label><input id="stPw" type="password" autocomplete="off"></div>
+      </div>
+      <details class="adv"><summary>Adressen</summary>
+        <label for="stMoodle">Moodle</label><input id="stMoodle" type="text">
+        <div class="two">
+          <div><label for="stImap">Mailserver (IMAP)</label><input id="stImap" type="text"></div>
+          <div><label for="stPort">Port</label><input id="stPort" type="text" inputmode="numeric"></div>
+        </div>
+      </details>
+      <div class="checks">
+        <label><input type="checkbox" id="stUseMoodle" checked> Moodle</label>
+        <label><input type="checkbox" id="stUseMail" checked> TSNmail</label>
+      </div>
+      <div class="res" id="res-moodle"></div>
+      <div class="res" id="res-mail"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Hauptpasswort</legend>
+      <div class="two">
+        <div><label for="smPw">Hauptpasswort</label><input id="smPw" type="password" autocomplete="new-password"></div>
+        <div><label for="smPw2">Wiederholen</label><input id="smPw2" type="password" autocomplete="new-password"></div>
+      </div>
+      <div class="small">Mindestens 8 Zeichen. Damit meldest du dich künftig an. Ohne dieses Passwort lassen sich die gespeicherten Zugangsdaten nicht mehr öffnen.</div>
+    </fieldset>
+
+    <button class="btn" type="button" id="setupBtn">Verbinden und speichern</button>
+    <div class="hint" id="setupHint"></div>
+  </div>
+</section>
+
+<style>
+  #app { display: none; max-width: 1480px; margin: 0 auto; padding: 22px 22px 32px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: -.03em; line-height: 1.1; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+  .chip.c-mail { background: var(--blue-soft); color: var(--blue); }
+  .chip.c-untis { background: var(--red-soft); color: var(--red); }
+  .chip.c-moodle { background: var(--blue-soft); color: var(--blue); }
+  .chip.c-test { background: #fef3c7; color: #a16207; }
+  .hdr-actions { display: flex; gap: 8px; align-items: center; }
+  .ghost { background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 7px 13px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: var(--shadow); }
+  .ghost:hover { background: var(--panel2); }
+  .ghost:disabled { opacity: .6; }
+  .icon-btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; width: 32px; height: 32px; display: grid; place-items: center; color: var(--text); }
+  .icon-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+  /* Layout nach Skizze: Mail | Kalender | ToDos / Stundenplan */
+  .layout { display: grid; gap: 16px; grid-template-columns: 300px minmax(0, 1fr) 330px; grid-template-rows: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "mail cal todo" "mail cal plan"; height: max(680px, calc(100vh - 100px)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 10px; }
+  .card-hd h2 { margin: 0; font-size: 15px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .card-hd h2::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--c); }
+  .src { font-size: 11px; color: var(--muted); font-weight: 500; background: var(--panel2); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+  .scroll-y { overflow-y: auto; flex: 1; }
+  .empty { padding: 14px 16px; color: var(--muted); font-size: 13px; }
+  .group { padding: 10px 16px 4px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .status { padding: 0 16px 8px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .status .err { color: var(--red); }
+  .status .demo { color: var(--yellow); }
+  .dayev a { color: inherit; }
+  .dayev a:hover { color: var(--accent); }
+  .mail-card { grid-area: mail; --c: #a855f7; }
+  .cal-card  { grid-area: cal;  --c: #16a34a; }
+  .todo-card { grid-area: todo; --c: #e5484d; }
+  .plan-card { grid-area: plan; --c: #eab308; }
+
+  @media (max-width: 1150px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto; grid-template-areas: "cal cal" "mail todo" "mail plan"; height: auto; }
+    .mail-card, .todo-card, .plan-card { max-height: 520px; }
+    .cal-card { min-height: 620px; }
+  }
+  @media (max-width: 720px) {
+    #app { padding: 16px 12px 28px; }
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "plan" "cal" "todo" "mail"; }
+    .cal-card { min-height: 520px; }
+  }
+</style>
+
+<main id="app">
+  <header>
+    <div>
+      <h1 id="greeting">Hallo</h1>
+      <div class="sub" id="today"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="hdr-actions">
+      <button class="ghost" id="refresh" type="button">↻ Aktualisieren</button>
+      <button class="ghost" id="connBtn" type="button">Verbindungen</button>
+      <button class="ghost" id="logout" type="button">Abmelden</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ===== Lila: Mailverlauf ===== -->
+    <style>
+      .mail { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 16px; border-radius: 0; color: inherit; }
+      .mail:hover { background: var(--panel2); }
+      .mail-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+      .mail-from { display: flex; align-items: center; gap: 7px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .mail-from::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+      .mail.seen .mail-from::before { background: transparent; }
+      .mail-subj { font-weight: 600; font-size: 14px; margin-left: 14px; }
+      .mail.seen .mail-subj { font-weight: 400; color: var(--muted); }
+      .mail-body { display: none; overflow-wrap: anywhere; margin: 6px 0 2px 14px; font-size: 13px; color: var(--muted); }
+      .mail.open { box-shadow: inset 3px 0 0 var(--accent); }
+      .mail.open { background: var(--panel2); }
+    </style>
+    <section class="card mail-card">
+      <div class="card-hd"><h2>Mails</h2><div style="display:flex;gap:6px;align-items:center"><span class="src">TSNmail</span><button class="add-btn mini" type="button" id="mailNew">+ Neue Mail</button></div></div>
+      <div class="status" id="st-mail"></div>
+      <div class="scroll-y" id="mailList"></div>
+    </section>
+
+    <!-- ===== Grün: Kalender ===== -->
+    <style>
+      .cal-nav { display: flex; align-items: center; gap: 6px; }
+      .cal-month { font-weight: 650; font-size: 15px; min-width: 130px; text-align: center; }
+      .legend { display: flex; gap: 12px; flex-wrap: wrap; padding: 0 16px 8px; font-size: 12px; color: var(--muted); }
+      .legend span { display: flex; align-items: center; gap: 5px; }
+      .legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+      .wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 10px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+      .wk div { padding: 4px 6px; }
+      .cal { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 4px 10px 10px; }
+      .day { border: 1px solid var(--line); border-radius: 10px; padding: 5px 6px; background: #fff; text-align: left; display: flex; flex-direction: column; gap: 3px; overflow: hidden; color: inherit; min-height: 64px; }
+      .day:hover { border-color: #c9cdfb; }
+      .day.out { background: var(--panel2); color: #a5acbb; }
+      .day.we { background: #fafbfd; }
+      .day.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      .dnum { font-size: 12px; font-weight: 600; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; }
+      .day.today .dnum { background: var(--accent); color: #fff; }
+      .ev { font-size: 11px; line-height: 1.3; padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+      .ev.t-abgabe { background: var(--blue-soft); color: var(--blue); }
+      .ev.t-test { background: #fef3c7; color: #a16207; font-weight: 650; }
+      .ev.t-todo { background: var(--accent-soft); color: var(--accent); }
+      .ev.t-entfall { background: var(--red-soft); color: var(--red); }
+      .ev.t-termin { background: var(--green-soft); color: var(--green); cursor: pointer; }
+      .ev.t-termin:hover { background: #cdeeda; }
+      .add-btn { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow); white-space: nowrap; }
+      .add-btn:hover { filter: brightness(1.08); }
+      .more { font-size: 11px; color: var(--muted); padding-left: 4px; }
+      @media (max-width: 720px) {
+        .cal .ev { font-size: 0; height: 6px; padding: 0; border-radius: 3px; }
+        .cal-card .card-hd { flex-wrap: wrap; }
+        .cal-month { min-width: 0; }
+        .day { min-height: 54px; }
+        .more { font-size: 10px; }
+      }
+    </style>
+    <section class="card cal-card">
+      <div class="card-hd">
+        <h2>Kalender</h2>
+        <div class="cal-nav">
+          <button class="icon-btn" id="calPrev" type="button" aria-label="Vorheriger Monat">‹</button>
+          <div class="cal-month" id="calMonth"></div>
+          <button class="icon-btn" id="calNext" type="button" aria-label="Nächster Monat">›</button>
+          <button class="ghost" id="calToday" type="button">Heute</button>
+          <button class="add-btn" id="calAdd" type="button">+ Termin</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>Abgabe</span>
+        <span><i style="background:#eab308"></i>Test</span>
+        <span><i style="background:var(--accent)"></i>ToDo</span>
+        <span><i style="background:var(--red)"></i>Entfall</span>
+        <span><i style="background:var(--green)"></i>Termin</span>
+      </div>
+      <div class="status" id="st-cal"></div>
+      <div class="wk"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
+      <div class="cal" id="cal"></div>
+    </section>
+
+    <!-- ===== Rot: ToDos ===== -->
+    <style>
+      .todo-add { display: flex; gap: 6px; padding: 0 12px 8px; }
+      .todo-add input[type=text] { flex: 1; padding: 8px 11px; font-size: 14px; border-radius: 10px; }
+      .todo-add input[type=date] { width: 128px; padding: 8px; font-size: 13px; border-radius: 10px; }
+      .todo-add button { border: 0; border-radius: 10px; background: var(--accent); color: #fff; width: 38px; font-size: 18px; flex: none; }
+      .todo { display: flex; align-items: center; gap: 10px; padding: 7px 16px; }
+      .todo:hover { background: var(--panel2); }
+      .todo input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; margin: 0; }
+      .todo .t { flex: 1; font-size: 14px; }
+      .todo.done .t { text-decoration: line-through; color: var(--muted); }
+      .todo .due { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+      .todo .due.late { color: var(--red); }
+      .todo .del { border: 0; background: none; color: var(--muted); font-size: 16px; opacity: 0; padding: 0 2px; }
+      .todo:hover .del, .todo .del:focus { opacity: 1; }
+    </style>
+    <section class="card todo-card">
+      <div class="card-hd"><h2>ToDos</h2><span class="src" id="todoCount"></span></div>
+      <div class="todo-add">
+        <input id="todoText" type="text" placeholder="Neues ToDo …">
+        <input id="todoDate" type="date" aria-label="Fällig am">
+        <button id="todoAdd" type="button" aria-label="Hinzufügen">+</button>
+      </div>
+      <div class="scroll-y" id="todoList"></div>
+    </section>
+
+    <!-- ===== Gelb: Stundenplan ===== -->
+    <style>
+      .plan-nav { display: flex; align-items: center; gap: 6px; }
+      .plan-day { font-size: 13px; font-weight: 600; min-width: 92px; text-align: center; }
+      .period { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 16px; }
+      .period .time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.25; }
+      .period .subj { font-weight: 600; font-size: 14px; }
+      .period .meta { font-size: 12px; color: var(--muted); }
+      .period.cancelled { background: #fff8f8; }
+      .period.cancelled .subj, .period.cancelled .meta { text-decoration: line-through; opacity: .55; }
+      .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+      .badge.cancel { background: var(--red-soft); color: var(--red); }
+      .badge.irr { background: var(--accent-soft); color: var(--accent); }
+      .badge.exam { background: #fde68a; color: #854d0e; }
+      .period.exam { background: #fef9c3; box-shadow: inset 3px 0 0 #eab308; }
+      .period.exam .subj { color: #854d0e; }
+      .dayev { padding: 4px 16px; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+      .dayev .ev { flex: none; }
+      .dayev .lbl { flex: 1; }
+      .dayev .tm { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .dayev .note { display: block; font-size: 12px; color: var(--muted); }
+      .rm { border: 0; background: none; color: var(--muted); font-size: 17px; line-height: 1; padding: 4px 6px; border-radius: 8px; }
+      .rm:hover { background: var(--red-soft); color: var(--red); }
+      .plan-add { margin: 8px 16px 14px; background: none; border: 1px dashed #c9cdfb; color: var(--accent); border-radius: 10px; padding: 7px; width: calc(100% - 32px); font-size: 13px; font-weight: 600; }
+      .plan-add:hover { background: var(--accent-soft); }
+    </style>
+    <section class="card plan-card">
+      <div class="card-hd">
+        <h2>Stundenplan</h2>
+        <div class="plan-nav">
+          <button class="icon-btn" id="planPrev" type="button" aria-label="Vorheriger Tag">‹</button>
+          <div class="plan-day" id="planDay"></div>
+          <button class="icon-btn" id="planNext" type="button" aria-label="Nächster Tag">›</button>
+        </div>
+      </div>
+      <div class="status" id="st-plan"></div>
+      <div class="scroll-y" id="plan"></div>
+    </section>
+
+  </div>
+
+  <style>
+    .conn-row { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
+    .conn-top { display: flex; align-items: center; gap: 10px; }
+    .conn-top b { flex: 1; font-size: 14px; }
+    .conn-top .st { font-size: 12px; color: var(--muted); display: block; font-weight: 400; overflow-wrap: anywhere; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #c4c9d4; flex: none; }
+    .dot.on { background: var(--green); }
+    .conn-form { display: none; margin-top: 8px; }
+    .conn-row.edit .conn-form { display: block; }
+    .conn-form label { margin-top: 8px; }
+    .conn-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+    .mini { padding: 6px 11px; font-size: 12px; box-shadow: none; }
+    #connModal .modal { max-width: 480px; max-height: calc(100vh - 32px); overflow-y: auto; }
+  </style>
+  <div class="modal-bg" id="connModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="connTitle">
+      <h3 id="connTitle">Verbindungen</h3>
+      <div class="small">Zugangsdaten werden vor dem Speichern geprüft und verschlüsselt abgelegt.</div>
+      <div id="connList"></div>
+
+      <div class="conn-row" id="pwRow">
+        <div class="conn-top"><b>Hauptpasswort ändern</b><button class="ghost mini" type="button" data-toggle="pwRow">Ändern</button></div>
+        <div class="conn-form">
+          <label for="mpOld">Aktuelles Passwort</label><input id="mpOld" type="password" autocomplete="current-password">
+          <div class="two">
+            <div><label for="mpNew">Neu</label><input id="mpNew" type="password" autocomplete="new-password"></div>
+            <div><label for="mpNew2">Wiederholen</label><input id="mpNew2" type="password" autocomplete="new-password"></div>
+          </div>
+          <div class="conn-actions"><button class="add-btn mini" type="button" id="mpSave">Speichern</button></div>
+          <div class="res" id="mpRes"></div>
+        </div>
+      </div>
+
+      <div class="conn-row" id="resetRow">
+        <div class="conn-top"><b>Alles neu einrichten<span class="st">Löscht die gespeicherten Zugangsdaten. Termine und ToDos bleiben.</span></b><button class="ghost mini" type="button" data-toggle="resetRow" style="color:var(--red)">Zurücksetzen</button></div>
+        <div class="conn-form">
+          <label for="rsPw">Hauptpasswort zur Bestätigung</label><input id="rsPw" type="password" autocomplete="current-password">
+          <div class="conn-actions"><button class="add-btn mini" type="button" id="rsGo" style="background:var(--red)">Endgültig zurücksetzen</button></div>
+          <div class="res" id="rsRes"></div>
+        </div>
+      </div>
+
+      <div class="modal-actions"><button class="ghost" id="connClose" type="button">Schließen</button></div>
+    </div>
+  </div>
+
+  <style>
+    .mini { padding: 6px 11px; font-size: 12px; box-shadow: none; }
+    .wide-bg .modal { max-width: 820px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+    .mv-head { padding: 20px 22px 14px; border-bottom: 1px solid var(--line); }
+    .mv-head h3 { margin: 0 0 10px; font-size: 19px; line-height: 1.3; overflow-wrap: anywhere; }
+    .mv-meta { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 3px 10px; font-size: 13px; }
+    .mv-meta dt { color: var(--muted); }
+    .mv-meta dd { margin: 0; overflow-wrap: anywhere; }
+    .mv-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .mv-body { flex: 1; overflow-y: auto; padding: 16px 22px; min-height: 160px; }
+    .mv-text { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.55 inherit; margin: 0; font-family: inherit; }
+    .mv-text a { color: var(--accent); }
+    .mv-frame { width: 100%; border: 0; min-height: 200px; display: block; background: #fff; }
+    .mv-att { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 16px; }
+    .mv-att:empty { display: none; }
+    .att { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 13px; color: var(--text); text-decoration: none; background: var(--panel2); max-width: 100%; }
+    .att:hover { border-color: var(--accent); color: var(--accent); }
+    .att span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .att small { color: var(--muted); flex: none; }
+    .mv-note { font-size: 12px; color: var(--yellow); margin-top: 8px; display: none; }
+    .mv-foot { padding: 12px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+    .cp-body { padding: 18px 22px; overflow-y: auto; }
+    .cp-body h3 { margin: 0 0 6px; }
+    .cp-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 8px; }
+    .cp-row label { margin: 0; color: var(--muted); }
+    #cpText { width: 100%; min-height: 240px; resize: vertical; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); font: 15px/1.5 inherit; font-family: inherit; color: var(--text); margin-top: 12px; }
+    #cpText:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .cp-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .cp-files .att button { border: 0; background: none; color: var(--muted); padding: 0 0 0 4px; font-size: 15px; }
+    .cp-foot { padding: 12px 22px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cp-foot .err { flex: 1; margin: 0; min-height: 0; }
+    @media (max-width: 600px) { .wide-bg { padding: 0; } .wide-bg .modal { max-height: 100vh; height: 100vh; border-radius: 0; } }
+  </style>
+  <div class="modal-bg wide-bg" id="mvModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mvSubject">
+      <div class="mv-head">
+        <h3 id="mvSubject"></h3>
+        <dl class="mv-meta" id="mvMeta"></dl>
+        <div class="mv-tools">
+          <button class="add-btn mini" type="button" data-reply="reply">Antworten</button>
+          <button class="ghost mini" type="button" data-reply="all">Allen antworten</button>
+          <button class="ghost mini" type="button" data-reply="fwd">Weiterleiten</button>
+          <button class="ghost mini" type="button" id="mvToggle" style="display:none">Als Text</button>
+          <button class="ghost mini" type="button" id="mvImages" style="display:none">Bilder laden</button>
+        </div>
+        <div class="mv-note" id="mvNote">Externe Bilder wurden blockiert (Schutz vor Tracking).</div>
+      </div>
+      <div class="mv-body" id="mvBody"></div>
+      <div class="mv-att" id="mvAtt"></div>
+      <div class="mv-foot"><button class="ghost" type="button" id="mvClose">Schließen</button></div>
+    </div>
+  </div>
+
+  <div class="modal-bg wide-bg" id="cpModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+      <div class="cp-body">
+        <h3 id="cpTitle">Neue Mail</h3>
+        <div class="cp-row"><label for="cpTo">An</label><input id="cpTo" type="text" placeholder="name@tsn.at, weitere mit Komma" autocomplete="email"></div>
+        <div class="cp-row"><label for="cpCc">Cc</label><input id="cpCc" type="text" autocomplete="off"></div>
+        <div class="cp-row"><label for="cpSubject">Betreff</label><input id="cpSubject" type="text"></div>
+        <textarea id="cpText" aria-label="Text"></textarea>
+        <div class="cp-files" id="cpFiles"></div>
+      </div>
+      <div class="cp-foot">
+        <label class="ghost mini" style="margin:0;cursor:pointer">📎 Anhang<input id="cpFile" type="file" multiple hidden></label>
+        <div class="err" id="cpErr"></div>
+        <button class="ghost" type="button" id="cpCancel">Verwerfen</button>
+        <button class="add-btn" type="button" id="cpSend">Senden</button>
+      </div>
+    </div>
+  </div>
+  <style>
+    .modal-bg { position: fixed; inset: 0; background: rgba(26,31,54,.35); display: none; place-items: center; padding: 16px; z-index: 10; }
+    .modal-bg.show { display: grid; }
+    .modal { width: 100%; max-width: 420px; background: #fff; border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(16,24,40,.25); }
+    .modal h3 { margin: 0 0 4px; font-size: 18px; }
+    .modal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal input[type=time] { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); font-size: 16px; color: var(--text); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .modal-actions .add-btn { padding: 9px 16px; }
+    .err { color: var(--red); font-size: 13px; min-height: 18px; margin-top: 8px; }
+  </style>
+  <div class="modal-bg" id="evModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+      <h3 id="evTitle">Neuer Termin</h3>
+      <label for="evName">Titel</label>
+      <input id="evName" type="text" placeholder="z. B. Zahnarzt, Training, Gruppentreffen">
+      <label for="evDate">Datum</label>
+      <input id="evDate" type="date">
+      <div class="row">
+        <div><label for="evFrom">Von (optional)</label><input id="evFrom" type="time"></div>
+        <div><label for="evTo">Bis (optional)</label><input id="evTo" type="time"></div>
+      </div>
+      <label for="evNote">Notiz (optional)</label>
+      <input id="evNote" type="text" placeholder="Ort, Infos …">
+      <div class="err" id="evErr"></div>
+      <div class="modal-actions">
+        <button class="ghost" id="evDelete" type="button" style="margin-right:auto;color:var(--red)">Löschen</button>
+        <button class="ghost" id="evCancel" type="button">Abbrechen</button>
+        <button class="add-btn" id="evSave" type="button">Speichern</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+/* ================= Helfer (immer lokale Zeit) ================= */
+const pad = n => String(n).padStart(2, "0");
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const now0 = new Date();
+const today = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate());
+const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+const fmtClock = s => new Date(s * 1000).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" });
+const dayLabel = d => {
+  const diff = Math.round((d - today) / 86400000);
+  if (diff === 0) return "Heute";
+  if (diff === 1) return "Morgen";
+  if (diff === -1) return "Gestern";
+  return d.toLocaleDateString("de-AT", { weekday: "short", day: "2-digit", month: "2-digit" });
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
+const $ = id => document.getElementById(id);
+
+/* ================= API ================= */
+async function api(path, { method = "GET", body } = {}) {
+  const opts = { method, credentials: "same-origin", headers: {} };
+  if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  const r = await fetch(path, opts);
+  let data = {};
+  try { data = await r.json(); } catch {}
+  if (r.status === 401 && !["/api/login", "/api/state"].includes(path)) { showLogin(); throw new Error("Nicht angemeldet"); }
+  if (!r.ok) throw new Error(data.error || `Fehler ${r.status}`);
+  return data;
+}
+
+/* ================= Zustand ================= */
+let dash = { mails: { items: [] }, moodle: { items: [] }, exams: { items: [] } };
+let tt = {};               // "YYYY-MM-DD" -> Stunden dieses Tages (nur geladene Tage)
+let ttInfo = {};           // Status der letzten Stundenplan-Abfrage
+const ttPending = new Set();
+let todos = [], events = [];
+let viewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+let selDate = today;
+let openMail = null;
+
+/* ================= Laden ================= */
+async function loadDashboard(force) {
+  dash = await api(force ? "/api/refresh" : "/api/dashboard", { method: force ? "POST" : "GET" });
+}
+async function loadTodos() { todos = await api("/api/todos"); }
+async function loadEvents() { events = await api("/api/events"); }
+
+async function loadTimetable(from, to) {
+  const k = keyOf(from) + "_" + keyOf(to);
+  if (ttPending.has(k)) return;
+  ttPending.add(k);
+  renderPlan();
+  try {
+    const res = await api(`/api/timetable?from=${keyOf(from)}&to=${keyOf(to)}`);
+    if (!res.error) {
+      for (let d = from; d <= to; d = addDays(d, 1)) tt[keyOf(d)] = [];
+      res.items.forEach(p => (tt[p.date] ||= []).push(p));
+    }
+    ttInfo = res;
+  } catch (e) {
+    ttInfo = { error: e.message };
+  } finally {
+    ttPending.delete(k);
+  }
+  renderCalendar(); renderPlan(); renderChips(); renderStatus();
+}
+
+function monthRange(m) {
+  const start = addDays(m, -((m.getDay() + 6) % 7));
+  return [start, addDays(start, 41)];
+}
+function weekRange(d) {
+  const start = addDays(d, -((d.getDay() + 6) % 7));
+  return [start, addDays(start, 6)];
+}
+// Lädt fehlende Stundenplan-Tage: sichtbarer Monat, gewählter Tag, morgen
+function ensureTimetable() {
+  const [s, e] = monthRange(viewMonth);
+  let missing = false;
+  for (let d = s; d <= e; d = addDays(d, 1)) if (!tt[keyOf(d)]) { missing = true; break; }
+  if (missing) loadTimetable(s, e);
+  [selDate, addDays(today, 1)].forEach(d => {
+    if (!tt[keyOf(d)] && (d < s || d > e)) { const [a, b] = weekRange(d); loadTimetable(a, b); }
+  });
+}
+
+/* ================= Ereignisse pro Tag ================= */
+function eventsByDay() {
+  const map = {};
+  const push = (k, ev) => (map[k] ||= []).push(ev);
+  (dash.moodle.items || []).forEach(e => push(keyOf(new Date(e.due * 1000)),
+    { type: "abgabe", label: e.name, sub: e.course_short || e.course, url: e.url, time: fmtClock(e.due) }));
+  // Tests: aus dem Stundenplan (gelbe Stunden, zusammengefasst pro Tag und Fach) + getExams ohne Doppelte
+  const seen = new Set();
+  Object.entries(tt).forEach(([k, ps]) => ps.filter(p => p.exam && p.code !== "cancelled").forEach(p => {
+    const id = k + "|" + p.subject;
+    if (seen.has(id)) return;
+    seen.add(id);
+    const same = ps.filter(q => q.exam && q.subject === p.subject);
+    push(k, { type: "test", label: p.exam_name || same.map(q => q.exam_name).find(Boolean) || `Test ${p.subject}`,
+              time: `${same[0].start}–${same.at(-1).end}` });
+  }));
+  (dash.exams.items || []).forEach(e => {
+    if (seen.has(e.date + "|" + e.subject)) return;
+    push(e.date, { type: "test", label: e.name, time: e.start || "" });
+  });
+  todos.filter(t => t.due && !t.done).forEach(t => push(t.due, { type: "todo", label: t.text }));
+  events.forEach(e => push(e.date, {
+    type: "termin", id: e.id, label: (e.from ? e.from + " " : "") + e.title, title: e.title,
+    time: e.from ? e.from + (e.to ? "–" + e.to : "") : "", note: e.note }));
+  Object.entries(tt).forEach(([k, ps]) => ps.filter(p => p.code === "cancelled")
+    .forEach(p => push(k, { type: "entfall", label: "Entfall " + p.subject })));
+  return map;
+}
+
+/* ================= Render ================= */
+function statusOf(src) {
+  if (!src) return { t: "", c: "" };
+  if (src.disconnected) return { t: "Nicht verbunden · unter „Verbindungen“ einrichten", c: "demo" };
+  if (src.demo) return { t: "Demo-Daten · noch nicht eingerichtet", c: "demo" };
+  if (src.error) return { t: src.error + (src.updated ? ` · letzter Stand ${fmtClock(src.updated)}` : ""), c: "err" };
+  return { t: src.updated ? `Stand ${fmtClock(src.updated)}` : "", c: "" };
+}
+function setStatus(id, parts) {
+  const el = $(id);
+  const shown = parts.filter(p => p.s.t);
+  el.innerHTML = shown.map(p => `<span class="${p.s.c}">${p.name ? esc(p.name) + ": " : ""}${esc(p.s.t)}</span>`).join("<br>");
+  el.style.display = shown.length ? "" : "none";
+}
+function renderStatus() {
+  setStatus("st-mail", [{ s: statusOf(dash.mails) }]);
+  const cal = [{ name: "Moodle", s: statusOf(dash.moodle) }, { name: "Tests", s: statusOf(dash.exams) }];
+  setStatus("st-cal", cal.filter(p => p.s.c));            // im Kalender nur Fehler/Demo-Hinweise
+  setStatus("st-plan", [{ s: statusOf(ttInfo) }].filter(p => p.s.c));
+}
+
+function renderChips() {
+  const unread = (dash.mails.items || []).filter(m => !m.seen).length;
+  const tm = tt[keyOf(addDays(today, 1))];
+  const ent = tm ? tm.filter(p => p.code === "cancelled").length : "–";
+  const due = (dash.moodle.items || []).filter(e => keyOf(new Date(e.due * 1000)) === keyOf(today)).length;
+  let tests = 0;
+  const evd = eventsByDay();
+  for (let i = 0; i < 7; i++) tests += (evd[keyOf(addDays(today, i))] || []).filter(e => e.type === "test").length;
+  $("chips").innerHTML =
+    `<span class="chip c-mail">${unread} ungelesen</span>` +
+    (tests ? `<span class="chip c-test">${tests} ${tests === 1 ? "Test" : "Tests"} in 7 Tagen</span>` : "") +
+    `<span class="chip c-untis">${ent} Entfall morgen</span>` +
+    `<span class="chip c-moodle">${due} Abgaben heute</span>`;
+}
+
+function renderMails() {
+  const groups = {};
+  [...(dash.mails.items || [])].sort((a, b) => b.date - a.date).forEach(m => {
+    const d = new Date(m.date * 1000);
+    const g = dayLabel(new Date(d.getFullYear(), d.getMonth(), d.getDate()));
+    (groups[g] ||= []).push(m);
+  });
+  $("mailList").innerHTML = Object.entries(groups).map(([g, ms]) =>
+    `<div class="group">${esc(g)}</div>` + ms.map(m => `
+      <button type="button" class="mail ${m.seen ? "seen" : ""} ${openMail === m.uid ? "open" : ""}" data-uid="${esc(m.uid)}">
+        <div class="mail-top"><span class="mail-from" title="${esc(m.from_addr)}">${esc(m.from)}</span><span>${fmtClock(m.date)}</span></div>
+        <div class="mail-subj">${esc(m.subject)}</div>
+        <div class="mail-body">${esc(m.preview || "(keine Vorschau)")}</div>
+      </button>`).join("")
+  ).join("") || `<div class="empty">Keine Mails in den letzten Tagen.</div>`;
+}
+
+function renderCalendar() {
+  $("calMonth").textContent = viewMonth.toLocaleDateString("de-AT", { month: "long", year: "numeric" });
+  const [start] = monthRange(viewMonth);
+  const last = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0);
+  const days = Math.ceil(((last - start) / 86400000 + 1) / 7) * 7;
+  const ev = eventsByDay();
+  const order = { entfall: 0, test: 1, termin: 2, abgabe: 3, todo: 4 };
+  let html = "";
+  for (let i = 0; i < days; i++) {
+    const d = addDays(start, i), k = keyOf(d);
+    const list = (ev[k] || []).sort((a, b) => order[a.type] - order[b.type]);
+    const cls = ["day", d.getMonth() !== viewMonth.getMonth() && "out", isWeekend(d) && "we",
+      k === keyOf(today) && "today", k === keyOf(selDate) && "sel"].filter(Boolean).join(" ");
+    html += `<button type="button" class="${cls}" data-k="${k}">
+      <span class="dnum">${d.getDate()}</span>
+      ${list.slice(0, 3).map(e => `<span class="ev t-${e.type}" ${e.type === "termin" ? `data-ev="${e.id}" role="button"` : ""} title="${esc(e.label)}${e.type === "termin" ? " – klicken zum Bearbeiten/Löschen" : ""}">${esc(e.label)}</span>`).join("")}
+      ${list.length > 3 ? `<span class="more">+${list.length - 3} mehr</span>` : ""}
+    </button>`;
+  }
+  $("cal").innerHTML = html;
+  $("cal").style.gridTemplateRows = `repeat(${days / 7}, minmax(0, 1fr))`;
+}
+
+function renderTodos() {
+  $("todoCount").textContent = `${todos.filter(t => !t.done).length} offen`;
+  const sorted = [...todos].sort((a, b) => a.done - b.done || (a.due || "9999").localeCompare(b.due || "9999"));
+  $("todoList").innerHTML = sorted.map(t => {
+    const late = t.due && !t.done && fromKey(t.due) < today;
+    return `<div class="todo ${t.done ? "done" : ""}">
+      <input type="checkbox" data-id="${t.id}" ${t.done ? "checked" : ""} aria-label="Erledigt">
+      <span class="t">${esc(t.text)}</span>
+      ${t.due ? `<span class="due ${late ? "late" : ""}">${esc(dayLabel(fromKey(t.due)))}</span>` : ""}
+      <button type="button" class="del" data-del="${t.id}" aria-label="Löschen">×</button>
+    </div>`;
+  }).join("") || `<div class="empty">Keine ToDos.</div>`;
+}
+
+function renderPlan() {
+  $("planDay").textContent = dayLabel(selDate) + (Math.abs(selDate - today) < 2 * 86400000 ? " · " + selDate.toLocaleDateString("de-AT", { weekday: "short" }) : "");
+  const periods = tt[keyOf(selDate)];
+  let html;
+  if (!periods) {
+    html = `<div class="empty">${ttPending.size ? "Stundenplan wird geladen …" : ttInfo.error ? esc(ttInfo.error) : "Kein Stundenplan geladen."}</div>`;
+  } else if (!periods.length) {
+    html = `<div class="empty">Kein Unterricht.</div>`;
+  } else {
+    html = periods.map(p => {
+      const badge = p.code === "cancelled" ? `<span class="badge cancel">Entfall</span>`
+        : p.exam ? `<span class="badge exam">${esc(p.exam_name || "Test")}</span>`
+        : p.code === "irregular" ? `<span class="badge irr">Änderung</span>` : "";
+      const meta = [p.teacher, p.room].filter(Boolean).join(" · ") + (p.info ? ` · ${p.info}` : "");
+      return `<div class="period ${p.code || ""} ${p.exam && p.code !== "cancelled" ? "exam" : ""}">
+        <span class="time">${esc(p.start)}<br>${esc(p.end)}</span>
+        <div><div class="subj">${esc(p.subject)}</div><div class="meta">${esc(meta)}</div></div>${badge}
+      </div>`;
+    }).join("");
+  }
+  const NAMES = { abgabe: "Abgabe", test: "Test", todo: "ToDo", termin: "Termin" };
+  const evs = (eventsByDay()[keyOf(selDate)] || []).filter(e => e.type !== "entfall")
+    .sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
+  html += `<div class="group">An diesem Tag</div>` + (evs.length ? evs.map(e => {
+    const url = e.type === "abgabe" ? safeUrl(e.url) : "";
+    const title = url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(e.title || e.label)}</a>` : esc(e.title || e.label);
+    const sub = e.note || e.sub || "";
+    return `<div class="dayev" ${e.type === "termin" ? `data-edit="${e.id}" style="cursor:pointer" title="Klicken zum Bearbeiten"` : ""}>
+      <span class="ev t-${e.type}">${NAMES[e.type]}</span>
+      <span class="lbl">${title}${sub ? `<span class="note">${esc(sub)}</span>` : ""}</span>
+      ${e.time ? `<span class="tm">${esc(e.time)}</span>` : ""}
+      ${e.type === "termin" ? `<button type="button" class="rm" data-rm="${e.id}" aria-label="Termin löschen" title="Termin löschen">×</button>` : ""}
+    </div>`;
+  }).join("") : `<div class="empty">Nichts eingetragen.</div>`) +
+    `<button type="button" class="plan-add" id="planAdd">+ Termin am ${esc(selDate.toLocaleDateString("de-AT", { day: "2-digit", month: "2-digit" }))}</button>`;
+  $("plan").innerHTML = html;
+}
+
+const renderAll = () => { renderChips(); renderMails(); renderCalendar(); renderTodos(); renderPlan(); renderStatus(); };
+
+function select(d) {
+  selDate = d;
+  if (d.getMonth() !== viewMonth.getMonth() || d.getFullYear() !== viewMonth.getFullYear()) {
+    viewMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+    renderCalendar();
+  } else {
+    const k = keyOf(d);   // nicht neu aufbauen, sonst geht Doppelklick verloren
+    $("cal").querySelectorAll(".day").forEach(el => el.classList.toggle("sel", el.dataset.k === k));
+  }
+  renderPlan();
+  ensureTimetable();
+}
+
+async function refreshAll(force) {
+  $("refresh").disabled = true; $("refresh").textContent = "… lädt";
+  try {
+    await Promise.all([loadDashboard(force), loadTodos(), loadEvents()]);
+    if (force) { tt = {}; ttInfo = {}; }
+  } catch (e) {
+    toastMsg("Laden fehlgeschlagen: " + e.message);
+  } finally {
+    $("refresh").disabled = false; $("refresh").textContent = "↻ Aktualisieren";
+  }
+  renderAll();
+  ensureTimetable();
+}
+
+/* ================= Interaktion ================= */
+$("mailList").addEventListener("click", e => {
+  const b = e.target.closest(".mail"); if (!b) return;
+  const uid = b.dataset.uid, m = (dash.mails.items || []).find(x => x.uid === uid);
+  if (m && !m.seen) { m.seen = true; api(`/api/mail/${encodeURIComponent(uid)}/seen`, { method: "POST" }).catch(err => toastMsg(err.message)); }
+  openMail = uid;
+  renderMails(); renderChips();
+  openMailView(uid);
+});
+
+/* ================= Mail lesen ================= */
+let curMail = null, mvMode = "html", mvImages = false;
+const fmtAddr = a => a.name ? `${a.name} <${a.addr}>` : a.addr;
+const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+const linkify = t => esc(t).replace(/https?:\/\/[^\s<>"']+/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+
+async function openMailView(uid) {
+  $("mvSubject").textContent = "Lädt …";
+  $("mvMeta").innerHTML = ""; $("mvBody").innerHTML = ""; $("mvAtt").innerHTML = "";
+  $("mvModal").classList.add("show");
+  try { curMail = await api(`/api/mail/${encodeURIComponent(uid)}`); }
+  catch (e) { $("mvSubject").textContent = "Mail konnte nicht geladen werden"; $("mvBody").textContent = e.message; curMail = null; return; }
+  mvMode = curMail.html ? "html" : "text"; mvImages = false;
+  renderMailView();
+}
+function renderMailView() {
+  const m = curMail;
+  $("mvSubject").textContent = m.subject;
+  const row = (k, list) => list && list.length ? `<dt>${k}</dt><dd>${esc(list.map(fmtAddr).join(", "))}</dd>` : "";
+  $("mvMeta").innerHTML = row("Von", m.from) + row("An", m.to) + row("Cc", m.cc) +
+    (m.date ? `<dt>Datum</dt><dd>${esc(new Date(m.date * 1000).toLocaleString("de-AT", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }))}</dd>` : "");
+  $("mvToggle").style.display = m.html && m.text ? "" : "none";
+  $("mvToggle").textContent = mvMode === "html" ? "Als Text" : "Als HTML";
+  const body = $("mvBody");
+  const hasRemote = /<img[^>]+src=["']?https?:/i.test(m.html || "");
+  $("mvImages").style.display = mvMode === "html" && hasRemote && !mvImages ? "" : "none";
+  $("mvNote").style.display = mvMode === "html" && hasRemote && !mvImages ? "block" : "none";
+  if (mvMode === "html") {
+    // HTML-Mail in einer abgeschotteten Sandbox: keine Skripte, externe Bilder nur auf Wunsch
+    const csp = `default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data: ${mvImages ? "https: http:" : ""};`;
+    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_blank">` +
+      `<style>body{margin:0;font:14px/1.5 system-ui,sans-serif;color:#1a1f36;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{max-width:100%}</style></head><body>${m.html}</body></html>`;
+    body.innerHTML = "";
+    const f = document.createElement("iframe");
+    f.className = "mv-frame";
+    f.setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+    f.setAttribute("referrerpolicy", "no-referrer");
+    f.srcdoc = doc;
+    f.onload = () => { try { f.style.height = (f.contentDocument.documentElement.scrollHeight + 8) + "px"; } catch {} };
+    body.appendChild(f);
+  } else {
+    body.innerHTML = `<pre class="mv-text">${linkify(m.text || "(kein Text)")}</pre>`;
+  }
+  $("mvAtt").innerHTML = (m.attachments || []).map(a =>
+    `<a class="att" href="/api/mail/${encodeURIComponent(m.uid)}/attachment/${a.index}" download><span>📄 ${esc(a.name)}</span><small>${fmtSize(a.size)}</small></a>`).join("");
+}
+$("mvToggle").addEventListener("click", () => { mvMode = mvMode === "html" ? "text" : "html"; renderMailView(); });
+$("mvImages").addEventListener("click", () => { mvImages = true; renderMailView(); });
+$("mvClose").addEventListener("click", () => $("mvModal").classList.remove("show"));
+$("mvModal").addEventListener("click", e => {
+  if (e.target.id === "mvModal") return $("mvModal").classList.remove("show");
+  const r = e.target.closest("[data-reply]");
+  if (r && curMail) { $("mvModal").classList.remove("show"); openCompose(r.dataset.reply, curMail); }
+});
+
+/* ================= Mail schreiben ================= */
+let cpFiles = [], cpRef = {}, myAddress = "", cpInitial = "";
+function quoteText(m) {
+  const who = m.from.length ? fmtAddr(m.from[0]) : "";
+  const when = m.date ? new Date(m.date * 1000).toLocaleString("de-AT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const text = m.text || (m.html || "").replace(/<(style|script)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  return { who, when, text: text.trim() };
+}
+function openCompose(mode = "new", m = null) {
+  cpFiles = []; cpRef = {};
+  $("cpTo").value = ""; $("cpCc").value = ""; $("cpSubject").value = ""; $("cpText").value = ""; $("cpErr").textContent = "";
+  $("cpTitle").textContent = { new: "Neue Mail", reply: "Antworten", all: "Allen antworten", fwd: "Weiterleiten" }[mode];
+  if (m) {
+    const q = quoteText(m);
+    const strip = s => s.replace(/^((re|aw|wg|fwd?):\s*)+/i, "");
+    if (mode === "fwd") {
+      $("cpSubject").value = "WG: " + strip(m.subject);
+      $("cpText").value = `\n\n---------- Weitergeleitete Nachricht ----------\nVon: ${q.who}\nDatum: ${q.when}\nBetreff: ${m.subject}\n\n${q.text}`;
+    } else {
+      const replyTo = (m.reply_to && m.reply_to.length ? m.reply_to : m.from).map(a => a.addr);
+      $("cpTo").value = replyTo.join(", ");
+      if (mode === "all") {
+        const mine = (myAddress || "").toLowerCase();
+        const others = [...m.to, ...m.cc].map(a => a.addr).filter(a => a.toLowerCase() !== mine && !replyTo.includes(a));
+        $("cpCc").value = [...new Set(others)].join(", ");
+      }
+      $("cpSubject").value = "AW: " + strip(m.subject);
+      $("cpText").value = `\n\nAm ${q.when} schrieb ${q.who}:\n` + q.text.split("\n").map(l => "> " + l).join("\n");
+      cpRef = { in_reply_to: m.message_id, references: m.references };
+    }
+  }
+  renderCpFiles();
+  cpInitial = $("cpText").value + "|" + $("cpTo").value + "|" + $("cpSubject").value;
+  $("cpModal").classList.add("show");
+  (mode === "new" || mode === "fwd" ? $("cpTo") : $("cpText")).focus();
+  if (mode !== "new" && mode !== "fwd") $("cpText").setSelectionRange(0, 0);
+}
+function renderCpFiles() {
+  $("cpFiles").innerHTML = cpFiles.map((f, i) => `<span class="att"><span>📎 ${esc(f.name)}</span><small>${fmtSize(f.size)}</small><button type="button" data-rmfile="${i}" aria-label="Anhang entfernen">×</button></span>`).join("");
+}
+function closeCompose(force) {
+  const dirty = $("cpText").value + "|" + $("cpTo").value + "|" + $("cpSubject").value !== cpInitial;
+  if (!force && (dirty || cpFiles.length) && !confirm("Entwurf verwerfen?")) return;
+  $("cpModal").classList.remove("show");
+}
+async function sendMail() {
+  const fd = new FormData();
+  fd.append("to", $("cpTo").value); fd.append("cc", $("cpCc").value);
+  fd.append("subject", $("cpSubject").value); fd.append("body", $("cpText").value);
+  fd.append("in_reply_to", cpRef.in_reply_to || ""); fd.append("references", cpRef.references || "");
+  cpFiles.forEach(f => fd.append("attachments", f, f.name));
+  if (!$("cpTo").value.trim()) { $("cpErr").textContent = "Bitte einen Empfänger angeben."; return; }
+  if (!$("cpSubject").value.trim() && !confirm("Ohne Betreff senden?")) return;
+  $("cpSend").disabled = true; $("cpSend").textContent = "Sende …"; $("cpErr").textContent = "";
+  try {
+    const r = await fetch("/api/mail/send", { method: "POST", credentials: "same-origin", body: fd });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401) { showLogin(); return; }
+    if (!r.ok) { $("cpErr").textContent = data.error || `Fehler ${r.status}`; return; }
+    closeCompose(true);
+    toastMsg(data.msg === "gesendet" ? "Mail gesendet" : "Mail " + data.msg);
+  } catch (e) { $("cpErr").textContent = e.message; }
+  finally { $("cpSend").disabled = false; $("cpSend").textContent = "Senden"; }
+}
+$("mailNew").addEventListener("click", () => openCompose("new"));
+$("cpSend").addEventListener("click", sendMail);
+$("cpCancel").addEventListener("click", () => closeCompose(false));
+$("cpModal").addEventListener("click", e => {
+  if (e.target.id === "cpModal") return;               // Klick daneben schließt NICHT (Entwurf schützen)
+  const rm = e.target.closest("[data-rmfile]");
+  if (rm) { cpFiles.splice(Number(rm.dataset.rmfile), 1); renderCpFiles(); }
+});
+$("cpFile").addEventListener("change", e => { cpFiles.push(...e.target.files); e.target.value = ""; renderCpFiles(); });
+$("cpText").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) sendMail(); });
+$("cal").addEventListener("click", e => {
+  const chip = e.target.closest("[data-ev]");
+  if (chip) { const ev = events.find(x => x.id === Number(chip.dataset.ev)); if (ev) return openModal(null, ev); }
+  const b = e.target.closest(".day"); if (b) select(fromKey(b.dataset.k));
+});
+$("cal").addEventListener("dblclick", e => { const b = e.target.closest(".day"); if (b && !e.target.closest("[data-ev]")) openModal(fromKey(b.dataset.k)); });
+$("calPrev").addEventListener("click", () => { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1); renderCalendar(); ensureTimetable(); });
+$("calNext").addEventListener("click", () => { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1); renderCalendar(); ensureTimetable(); });
+$("calToday").addEventListener("click", () => select(today));
+$("planPrev").addEventListener("click", () => select(addDays(selDate, -1)));
+$("planNext").addEventListener("click", () => select(addDays(selDate, 1)));
+
+// ToDos
+async function addTodo() {
+  const text = $("todoText").value.trim(); if (!text) return;
+  try {
+    await api("/api/todos", { method: "POST", body: { text, due: $("todoDate").value || null } });
+    $("todoText").value = ""; $("todoDate").value = "";
+    await loadTodos(); renderTodos(); renderCalendar(); renderPlan();
+  } catch (e) { toastMsg(e.message); }
+}
+$("todoAdd").addEventListener("click", addTodo);
+$("todoText").addEventListener("keydown", e => { if (e.key === "Enter") addTodo(); });
+$("todoList").addEventListener("change", async e => {
+  const id = Number(e.target.dataset.id); if (!id) return;
+  try { await api(`/api/todos/${id}`, { method: "PUT", body: { done: e.target.checked } }); await loadTodos(); }
+  catch (err) { toastMsg(err.message); }
+  renderTodos(); renderCalendar(); renderPlan();
+});
+$("todoList").addEventListener("click", async e => {
+  const id = e.target.dataset.del; if (!id) return;
+  try { await api(`/api/todos/${id}`, { method: "DELETE" }); await loadTodos(); }
+  catch (err) { toastMsg(err.message); }
+  renderTodos(); renderCalendar(); renderPlan();
+});
+
+// Termine
+let editingId = null;
+function openModal(d, ev = null) {
+  editingId = ev ? ev.id : null;
+  $("evTitle").textContent = ev ? "Termin bearbeiten" : "Neuer Termin";
+  $("evDelete").style.display = ev ? "" : "none";
+  $("evName").value = ev ? ev.title : ""; $("evFrom").value = ev ? ev.from : ""; $("evTo").value = ev ? ev.to : "";
+  $("evNote").value = ev ? ev.note : ""; $("evErr").textContent = "";
+  $("evDate").value = ev ? ev.date : keyOf(d);
+  $("evModal").classList.add("show");
+  $("evName").focus();
+}
+const closeModal = () => $("evModal").classList.remove("show");
+async function saveEvent() {
+  const body = { title: $("evName").value.trim(), date: $("evDate").value, from: $("evFrom").value,
+                 to: $("evTo").value, note: $("evNote").value.trim() };
+  if (!body.title) return void ($("evErr").textContent = "Bitte einen Titel eingeben.");
+  if (!body.date) return void ($("evErr").textContent = "Bitte ein Datum wählen.");
+  if (body.to && !body.from) return void ($("evErr").textContent = "„Bis“ braucht auch eine Startzeit.");
+  if (body.from && body.to && body.to <= body.from) return void ($("evErr").textContent = "„Bis“ muss nach „Von“ liegen.");
+  $("evSave").disabled = true;
+  try {
+    if (editingId) await api(`/api/events/${editingId}`, { method: "PUT", body });
+    else await api("/api/events", { method: "POST", body });
+    await loadEvents();
+    closeModal(); renderCalendar(); select(fromKey(body.date));
+  } catch (e) { $("evErr").textContent = e.message; }
+  finally { $("evSave").disabled = false; }
+}
+let lastRemoved = null;
+async function removeEvent(id) {
+  const ev = events.find(e => e.id === id); if (!ev) return;
+  try {
+    await api(`/api/events/${id}`, { method: "DELETE" });
+    lastRemoved = ev; await loadEvents(); renderCalendar(); renderPlan();
+    showUndo(`„${ev.title}“ gelöscht`);
+  } catch (e) { toastMsg(e.message); }
+}
+$("calAdd").addEventListener("click", () => openModal(selDate));
+$("plan").addEventListener("click", e => {
+  if (e.target.id === "planAdd") return openModal(selDate);
+  if (e.target.closest("a")) return;
+  const rm = e.target.closest("[data-rm]");
+  if (rm) return removeEvent(Number(rm.dataset.rm));
+  const row = e.target.closest("[data-edit]");
+  if (row) { const ev = events.find(x => x.id === Number(row.dataset.edit)); if (ev) openModal(null, ev); }
+});
+$("evSave").addEventListener("click", saveEvent);
+$("evCancel").addEventListener("click", closeModal);
+$("evDelete").addEventListener("click", () => { const id = editingId; closeModal(); if (id) removeEvent(id); });
+$("evModal").addEventListener("click", e => { if (e.target.id === "evModal") closeModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") $("connModal").classList.remove("show");
+  if (e.key === "Escape") $("mvModal").classList.remove("show");
+  if (!$("evModal").classList.contains("show")) return;
+  if (e.key === "Escape") closeModal();
+  if (e.key === "Enter") saveEvent();
+});
+
+// Hinweis-Leiste unten (Rückgängig / Fehler)
+const toast = document.createElement("div");
+toast.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1a1f36;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:20;max-width:calc(100% - 24px)";
+document.body.appendChild(toast);
+let toastTimer;
+function toastMsg(msg, withUndo = false) {
+  toast.innerHTML = `<span>${esc(msg)}</span>` + (withUndo ? `<button type="button" style="background:#fff;color:#1a1f36;border:0;border-radius:8px;padding:5px 10px;font-weight:600">Rückgängig</button>` : "");
+  toast.style.display = "flex";
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (toast.style.display = "none"), 6000);
+}
+function showUndo(msg) {
+  toastMsg(msg, true);
+  toast.querySelector("button").onclick = async () => {
+    toast.style.display = "none";
+    if (!lastRemoved) return;
+    const { title, date, from, to, note } = lastRemoved; lastRemoved = null;
+    try { await api("/api/events", { method: "POST", body: { title, date, from, to, note } }); await loadEvents(); renderCalendar(); renderPlan(); }
+    catch (e) { toastMsg(e.message); }
+  };
+}
+
+/* ================= Einrichtung und Anmeldung ================= */
+function showLogin() {
+  $("app").style.display = "none"; $("login").style.display = "grid";
+  $("setupBox").style.display = "none"; $("loginBox").style.display = "";
+  $("pw").focus();
+}
+function showSetup(d) {
+  $("app").style.display = "none"; $("login").style.display = "grid";
+  $("loginBox").style.display = "none"; $("setupBox").style.display = "";
+  $("suServer").value = d.untis_server || ""; $("suSchool").value = d.untis_school || "";
+  $("suUser").value = d.untis_user || ""; $("stUser").value = (d.tsn_user || "").replace(/@tsn\.at$/, "");
+  $("stMoodle").value = d.moodle_url || ""; $("stImap").value = d.imap_host || ""; $("stPort").value = d.imap_port || 993;
+  if (d.env_untis_pw) $("suPw").placeholder = "leer = aus .env";
+  if (d.env_tsn_pw) $("stPw").placeholder = "leer = aus .env";
+}
+function showApp(name) {
+  api("/api/connections").then(c => { myAddress = (c.mail || {}).address || ""; }).catch(() => {});
+  $("greeting").textContent = name ? `Hallo ${name}` : "Hallo";
+  $("today").textContent = today.toLocaleDateString("de-AT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("login").style.display = "none"; $("app").style.display = "block";
+  refreshAll(false);
+}
+function showResults(results) {
+  ["untis", "moodle", "mail"].forEach(n => {
+    const el = $("res-" + n), r = (results || {})[n];
+    const label = { untis: "WebUntis", moodle: "Moodle", mail: "TSNmail" }[n];
+    el.className = "res " + (r ? (r.ok ? "ok" : "bad") : "");
+    el.textContent = r ? `${r.ok ? "✓" : "✗"} ${label}: ${r.msg.replace(/^WebUntis \w+: /, "")}` : "";
+  });
+}
+async function doSetup() {
+  const body = {
+    master: $("smPw").value, master2: $("smPw2").value,
+    untis: $("suUser").value.trim() ? { server: $("suServer").value, school: $("suSchool").value, user: $("suUser").value, password: $("suPw").value } : null,
+    tsn: $("stUser").value.trim() ? { user: $("stUser").value, password: $("stPw").value } : null,
+    moodle_url: $("stMoodle").value, imap_host: $("stImap").value, imap_port: $("stPort").value,
+    use_moodle: $("stUseMoodle").checked, use_mail: $("stUseMail").checked,
+  };
+  $("setupHint").textContent = "Verbinde … das kann ein paar Sekunden dauern.";
+  showResults(null);
+  $("setupBtn").disabled = true;
+  try {
+    const r = await fetch("/api/setup", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    showResults(data.results);
+    if (!r.ok) { $("setupHint").textContent = data.error || `Fehler ${r.status}`; return; }
+    ["suPw", "stPw", "smPw", "smPw2"].forEach(id => $(id).value = "");
+    $("setupHint").textContent = "";
+    showApp(data.name);
+  } catch (e) { $("setupHint").textContent = e.message; }
+  finally { $("setupBtn").disabled = false; }
+}
+async function doLogin() {
+  const password = $("pw").value;
+  if (!password) { $("loginHint").textContent = "Bitte das Hauptpasswort eingeben."; return; }
+  $("loginBtn").disabled = true; $("loginHint").textContent = "";
+  try {
+    const r = await api("/api/login", { method: "POST", body: { password } });
+    $("pw").value = "";
+    showApp(r.name);
+  } catch (e) { $("loginHint").textContent = e.message; }
+  finally { $("loginBtn").disabled = false; }
+}
+$("setupBtn").addEventListener("click", doSetup);
+$("smPw2").addEventListener("keydown", e => { if (e.key === "Enter") doSetup(); });
+$("loginBtn").addEventListener("click", doLogin);
+$("pw").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+$("logout").addEventListener("click", async () => { try { await api("/api/logout", { method: "POST" }); } catch {} showLogin(); });
+$("refresh").addEventListener("click", () => refreshAll(true));
+
+/* ================= Verbindungen ================= */
+const SERVICES = {
+  untis:  { label: "WebUntis", info: c => `${c.user} · ${c.server} (${c.school})`,
+            fields: c => [["server", "Server", c.server || "htl1-innsbruck.webuntis.com"], ["school", "Schule", c.school || "htl1-innsbruck"], ["user", "Benutzername", c.user], ["password", "Passwort", "", true]],
+            body: v => ({ untis: { server: v.server, school: v.school, user: v.user, password: v.password } }) },
+  moodle: { label: "Moodle", info: c => `${c.user} · ${c.url}`,
+            fields: c => [["url", "Adresse", c.url || "https://moodle2.htlinn.ac.at"], ["user", "TSN-Benutzername", c.user], ["password", "TSN-Passwort", "", true]],
+            body: v => ({ tsn: { user: v.user, password: v.password }, moodle_url: v.url, use_mail: false }) },
+  mail:   { label: "TSNmail", info: c => `${c.user} · ${c.host}:${c.port}`,
+            fields: c => [["host", "Mailserver (IMAP)", c.host || "imap.tsn.at"], ["port", "Port", c.port || 993], ["user", "TSN-Benutzername", c.user], ["password", "TSN-Passwort", "", true], ["address", "Absenderadresse", c.address || ""], ["name", "Absendername", c.display_name || ""]],
+            body: v => ({ tsn: { user: v.user, password: v.password }, imap_host: v.host, imap_port: v.port, use_moodle: false, mail_address: v.address, mail_name: v.name }) },
+};
+let connections = {};
+function renderConnections() {
+  $("connList").innerHTML = Object.entries(SERVICES).map(([n, def]) => {
+    const c = connections[n] || {};
+    return `<div class="conn-row" id="row-${n}">
+      <div class="conn-top">
+        <span class="dot ${c.connected ? "on" : ""}"></span>
+        <b>${def.label}<span class="st">${c.connected ? esc(def.info(c)) : "nicht verbunden"}</span></b>
+        <button class="ghost mini" type="button" data-toggle="row-${n}">${c.connected ? "Neu verbinden" : "Verbinden"}</button>
+        ${c.connected ? `<button class="ghost mini" type="button" data-disconnect="${n}">Trennen</button>` : ""}
+      </div>
+      <div class="conn-form">
+        ${def.fields(c).map(([k, l, v, pw]) => `<label for="cf-${n}-${k}">${l}</label><input id="cf-${n}-${k}" data-k="${k}" type="${pw ? "password" : "text"}" value="${esc(v ?? "")}" autocomplete="off">`).join("")}
+        <div class="conn-actions"><button class="add-btn mini" type="button" data-connect="${n}">Prüfen und speichern</button></div>
+        <div class="res" id="cres-${n}"></div>
+      </div>
+    </div>`;
+  }).join("");
+}
+async function openConnections() {
+  $("connModal").classList.add("show");
+  try { connections = await api("/api/connections"); } catch (e) { toastMsg(e.message); }
+  renderConnections();
+}
+$("connBtn").addEventListener("click", openConnections);
+$("connClose").addEventListener("click", () => $("connModal").classList.remove("show"));
+$("connModal").addEventListener("click", async e => {
+  if (e.target.id === "connModal") return $("connModal").classList.remove("show");
+  const tg = e.target.closest("[data-toggle]");
+  if (tg) return $(tg.dataset.toggle).classList.toggle("edit");
+  const dc = e.target.closest("[data-disconnect]");
+  if (dc) {
+    try { connections = (await api(`/api/connections/${dc.dataset.disconnect}`, { method: "DELETE" })).connections; }
+    catch (err) { return toastMsg(err.message); }
+    renderConnections(); refreshAll(true);
+    return;
+  }
+  const cn = e.target.closest("[data-connect]");
+  if (cn) {
+    const n = cn.dataset.connect, v = {};
+    $("row-" + n).querySelectorAll("input[data-k]").forEach(i => v[i.dataset.k] = i.value.trim());
+    const res = $("cres-" + n);
+    if (!v.user || !v.password) { res.className = "res bad"; res.textContent = "Benutzername und Passwort eingeben."; return; }
+    cn.disabled = true; res.className = "res"; res.textContent = "Prüfe …";
+    try {
+      const r = await fetch("/api/connections", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(SERVICES[n].body(v)) });
+      const data = await r.json().catch(() => ({}));
+      const out = (data.results || {})[n];
+      if (!r.ok || !out) { res.className = "res bad"; res.textContent = data.error || `Fehler ${r.status}`; return; }
+      res.className = "res " + (out.ok ? "ok" : "bad");
+      res.textContent = (out.ok ? "✓ " : "✗ ") + out.msg.replace(/^WebUntis \w+: /, "");
+      if (out.ok) { connections = data.connections; setTimeout(() => { renderConnections(); refreshAll(true); }, 900); }
+    } catch (err) { res.className = "res bad"; res.textContent = err.message; }
+    finally { cn.disabled = false; }
+  }
+});
+$("mpSave").addEventListener("click", async () => {
+  const res = $("mpRes");
+  try {
+    await api("/api/master-password", { method: "POST", body: { old: $("mpOld").value, new: $("mpNew").value, new2: $("mpNew2").value } });
+    res.className = "res ok"; res.textContent = "✓ Hauptpasswort geändert";
+    ["mpOld", "mpNew", "mpNew2"].forEach(id => $(id).value = "");
+  } catch (e) { res.className = "res bad"; res.textContent = e.message; }
+});
+$("rsGo").addEventListener("click", async () => {
+  const res = $("rsRes");
+  try {
+    await api("/api/reset", { method: "POST", body: { password: $("rsPw").value } });
+    $("connModal").classList.remove("show");
+    const st = await api("/api/state");
+    showSetup(st.defaults);
+  } catch (e) { res.className = "res bad"; res.textContent = e.message; }
+});
+
+// Start: Einrichtung, Anmeldung oder direkt das Dashboard
+api("/api/state").then(st => {
+  if (!st.setup_done) showSetup(st.defaults);
+  else if (st.logged_in) showApp(st.name);
+  else showLogin();
+}).catch(e => { $("login").style.display = "grid"; $("loginBox").style.display = ""; $("loginHint").textContent = "Server nicht erreichbar: " + e.message; });
+}
+</script>
+</body>
+</html>
